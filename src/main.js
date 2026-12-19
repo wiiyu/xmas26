@@ -1,4 +1,4 @@
-import { ForestPicnicScene } from './scene.js?v=48';
+import { ForestPicnicScene } from './scene.js?v=49';
 
 const mountEl = document.getElementById('scene-mount');
 if (mountEl) {

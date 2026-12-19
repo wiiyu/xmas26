@@ -27,9 +27,9 @@ body {
 
 .card-frame {
   position: relative;
-  aspect-ratio: 16 / 9;
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
+  aspect-ratio: 2480 / 1748;
+  width: min(100vw, calc(100vh * 2480 / 1748));
+  height: min(100vh, calc(100vw * 1748 / 2480));
   display: flex;
   background: #f6f2e8;
   box-shadow: 0 12px 42px rgba(32, 28, 22, 0.14);
@@ -63,7 +63,7 @@ body {
 .typo-title {
   position: absolute;
   left: 2.2%;
-  top: 12.2%;
+  top: 6.86cqw;
   z-index: 10;
   pointer-events: none;
   font-family: 'Splash', 'Homemade Apple', cursive;
@@ -83,7 +83,7 @@ body {
 .typo-title.is-christmas {
   font-size: 6.2cqw;
   line-height: 0.90;
-  top: 12.2%;
+  top: 6.86cqw;
 }
 
 .typo-title-text {
@@ -97,7 +97,7 @@ body {
 .typo-year {
   position: absolute;
   left: 10.6%;
-  top: 29.8%;
+  top: 16.76cqw;
   z-index: 9;
   pointer-events: none;
   font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
@@ -110,7 +110,7 @@ body {
 }
 
 .typo-title.is-christmas ~ .typo-year {
-  top: 36.2%;
+  top: 20.36cqw;
 }
 
 .typo-footer {
@@ -131,6 +131,7 @@ body {
 
 .typo-bottom-row {
   width: 100%;
+  min-height: 3.8cqw;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;

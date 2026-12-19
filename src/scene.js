@@ -529,37 +529,84 @@ export class ForestPicnicScene {
     this._drawNightEmissive(octx);
     octx.restore();
 
-    // 3. Left-column typography
+    // 3. Left-column typography (matches CSS line-box metrics, tracking & transform origins 1:1)
     const padLeft = outW * 0.022;
     const colRight = typoW - outW * 0.016;
     const padTop = outW * 0.048;
     const padBot = outW * 0.042;
+    const supportsLetterSpacing = 'letterSpacing' in octx;
+    const setTracking = (px) => {
+      if (supportsLetterSpacing) octx.letterSpacing = `${px}px`;
+    };
+    const measureTracked = (text, trackingPx) => {
+      if (supportsLetterSpacing || !trackingPx || text.length <= 1) {
+        return octx.measureText(text).width;
+      }
+      return octx.measureText(text).width + trackingPx * (text.length - 1);
+    };
+    const fillTracked = (text, x, y, trackingPx) => {
+      if (supportsLetterSpacing || !trackingPx || text.length <= 1) {
+        octx.fillText(text, x, y);
+        return;
+      }
+      let cx = x;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        octx.fillText(ch, cx, y);
+        cx += octx.measureText(ch).width + trackingPx;
+      }
+    };
+    const getCssBaselineOffset = (lineHeight) => {
+      const m = octx.measureText('Hg');
+      const ascent = m.fontBoundingBoxAscent;
+      const descent = m.fontBoundingBoxDescent;
+      if (Number.isFinite(ascent) && Number.isFinite(descent) && ascent + descent > 0) {
+        return (lineHeight - (ascent + descent)) * 0.5 + ascent;
+      }
+      return lineHeight * 0.8;
+    };
+
     octx.save();
     octx.textAlign = 'left';
-    octx.textBaseline = 'top';
+    octx.textBaseline = 'alphabetic';
+
+    // Kicker: "Remembering our"
+    const kickerFontSize = outW * 0.0132;
+    const kickerLineH = kickerFontSize * 1.15;
+    const kickerTrack = kickerFontSize * 0.03;
     octx.fillStyle = '#2b2621';
-    octx.font = `500 ${Math.round(outW * 0.0132)}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
-    octx.fillText('Remembering our', padLeft, padTop);
+    octx.font = `500 ${kickerFontSize}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
+    setTracking(kickerTrack);
+    fillTracked('Remembering our', padLeft, padTop + getCssBaselineOffset(kickerLineH), kickerTrack);
+    setTracking(0);
 
     // Bottom row: For Jill (left) + QR code (right-aligned)
     const qrSize = outW * 0.038;
-    octx.textBaseline = 'bottom';
-    const artistFontSize = Math.round(outW * 0.0138);
+    const artistFontSize = outW * 0.0138;
+    const artistLineH = artistFontSize * 1.2;
+    const artistBoxTop = outH - padBot - artistLineH;
+    octx.font = `400 ${artistFontSize}px "Homemade Apple", "Reenie Beanie", "Splash", cursive`;
+    const artistW = octx.measureText('For Jill').width;
+    const artistBaselineY = artistBoxTop + getCssBaselineOffset(artistLineH);
+    const artistCenterX = padLeft + artistW * 0.5;
+    const artistCenterY = artistBoxTop + artistLineH * 0.5;
     octx.save();
-    octx.translate(padLeft, outH - padBot);
+    octx.translate(artistCenterX, artistCenterY);
     octx.rotate((-1.5 * Math.PI) / 180);
     octx.fillStyle = '#0e0c0a';
-    octx.font = `400 ${artistFontSize}px "Homemade Apple", "Reenie Beanie", "Splash", cursive`;
-    octx.fillText('For Jill', 0, 0);
+    octx.fillText('For Jill', -artistW * 0.5, artistBaselineY - artistCenterY);
     octx.restore();
 
     drawQRCanvas(octx, colRight - qrSize, outH - padBot - qrSize, qrSize, '#736b60');
 
+    // Quote stanzas
     octx.fillStyle = '#171512';
-    const quoteFontSize = Math.round(outW * 0.0086);
+    const quoteFontSize = outW * 0.0086;
     const quoteLineH = quoteFontSize * 1.44;
+    const quoteTrack = quoteFontSize * 0.01;
     const stanzaGap = outW * 0.0055;
     octx.font = `500 ${quoteFontSize}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
+    setTracking(quoteTrack);
     const quoteMaxW = colRight - padLeft;
     const wrapLines = (text, maxW) => {
       const words = text.split(' ');
@@ -567,7 +614,7 @@ export class ForestPicnicScene {
       let line = '';
       for (const word of words) {
         const candidate = line ? `${line} ${word}` : word;
-        if (line && octx.measureText(candidate).width > maxW) {
+        if (line && measureTracked(candidate, quoteTrack) > maxW) {
           lines.push(line);
           line = word;
         } else {
@@ -586,43 +633,49 @@ export class ForestPicnicScene {
       ...wrapLines('It’s a beautiful life, a beautiful day.', quoteMaxW),
       ...wrapLines('I’ll stay by your side.', quoteMaxW),
     ];
-    const quoteBottomY = outH - padBot - Math.max(qrSize, outW * 0.0138 * 1.2) - outW * 0.0115;
-    const stanza2StartY = quoteBottomY - (stanza2.length - 1) * quoteLineH;
-    const stanza1BottomY = stanza2StartY - quoteLineH - stanzaGap;
-    const stanza1StartY = stanza1BottomY - (stanza1.length - 1) * quoteLineH;
+    const bottomRowH = Math.max(qrSize, artistLineH);
+    const quoteBoxBottom = outH - padBot - bottomRowH - outW * 0.0115;
+    const stanza2Top = quoteBoxBottom - stanza2.length * quoteLineH;
+    const stanza1Top = stanza2Top - stanzaGap - stanza1.length * quoteLineH;
+    const quoteBaselineOff = getCssBaselineOffset(quoteLineH);
     stanza1.forEach((line, idx) => {
-      octx.fillText(line, padLeft, stanza1StartY + idx * quoteLineH);
+      fillTracked(line, padLeft, stanza1Top + idx * quoteLineH + quoteBaselineOff, quoteTrack);
     });
     stanza2.forEach((line, idx) => {
-      octx.fillText(line, padLeft, stanza2StartY + idx * quoteLineH);
+      fillTracked(line, padLeft, stanza2Top + idx * quoteLineH + quoteBaselineOff, quoteTrack);
     });
+    setTracking(0);
 
     // 4. Overlapping seasonal title + indented 2026 in dark ink
     const isXmas = this._titleKey === 'christmas';
     const titleX = outW * 0.022;
-    const titleY = outH * 0.122;
+    const titleY = outW * 0.0686;
     const titleSize = outW * (isXmas ? 0.062 : 0.084);
+    const titleLineH = titleSize * (isXmas ? 0.90 : 0.95);
+    const labelMap = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
+    const titleLines = isXmas ? ['Merry', 'Christmas'] : [labelMap[this._titleKey] || 'Spring'];
+    const titleBoxH = titleLineH * titleLines.length;
     octx.save();
-    octx.translate(titleX, titleY);
+    octx.font = `400 ${titleSize}px "Splash", "Homemade Apple", cursive`;
+    const titleBaselineOff = getCssBaselineOffset(titleLineH);
+    octx.translate(titleX, titleY + titleBoxH * 0.5);
     octx.rotate((-1.8 * Math.PI) / 180);
-    octx.textAlign = 'left';
-    octx.textBaseline = 'top';
+    octx.translate(0, -titleBoxH * 0.5);
     octx.fillStyle = '#0b0a09';
-    octx.font = `400 ${Math.round(titleSize)}px "Splash", "Homemade Apple", cursive`;
-    if (isXmas) {
-      octx.fillText('Merry', 0, 0);
-      octx.fillText('Christmas', 0, titleSize * 0.90);
-    } else {
-      const labelMap = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' };
-      octx.fillText(labelMap[this._titleKey] || 'Spring', 0, 0);
-    }
+    titleLines.forEach((line, idx) => {
+      octx.fillText(line, 0, idx * titleLineH + titleBaselineOff);
+    });
     octx.restore();
 
-    octx.textAlign = 'left';
-    octx.textBaseline = 'top';
+    const yearFontSize = outW * 0.0148;
+    const yearLineH = yearFontSize * 1.1;
+    const yearTrack = yearFontSize * 0.14;
+    const yearTop = outW * (isXmas ? 0.2036 : 0.1676);
     octx.fillStyle = '#12100e';
-    octx.font = `500 ${Math.round(outW * 0.0148)}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
-    octx.fillText('2026', outW * 0.106, outH * (isXmas ? 0.362 : 0.298));
+    octx.font = `500 ${yearFontSize}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
+    setTracking(yearTrack);
+    fillTracked('2026', outW * 0.106, yearTop + getCssBaselineOffset(yearLineH), yearTrack);
+    setTracking(0);
     octx.restore();
 
     const blob = await new Promise((resolve) => off.toBlob(resolve, 'image/png'));
