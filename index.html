@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Christmas Forest Picnic</title>
+  <link rel="icon" href="data:," />
+  <link rel="preload" href="./fonts/CormorantGaramond-400.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="./src/fonts.css?v=48" />
+  <link rel="stylesheet" href="./src/style.css?v=48" />
+</head>
+<body>
+  <main class="page">
+    <section class="card-frame" aria-label="森林野餐互动贺卡">
+      <aside class="card-typo">
+        <p class="typo-kicker">Remembering our</p>
+        <div class="typo-footer">
+          <div class="typo-quote">
+            <p class="typo-address">
+              Beautiful love,<br />
+              with you under the sun,<br />
+              even just breathing feels good.
+            </p>
+            <p class="typo-address">
+              It’s a beautiful life, a beautiful day.<br />
+              I’ll stay by your side.
+            </p>
+          </div>
+          <div class="typo-bottom-row">
+            <p id="export-trigger" class="typo-artist" role="button" tabindex="0" title="点击保存高清图片">For Jill</p>
+          </div>
+        </div>
+      </aside>
+      <h1 class="typo-title" aria-label="Spring">
+        <span class="typo-title-text">Spring</span>
+      </h1>
+      <p class="typo-year">2026</p>
+      <div class="card-artwork">
+        <div id="scene-mount" class="scene-mount" aria-label="森林野餐互动画面"></div>
+        <div id="scene-status" class="scene-status" role="status" aria-live="polite">Loading…</div>
+      </div>
+    </section>
+    <span id="export-toast" class="export-toast" aria-live="polite">Saved</span>
+  </main>
+
+  <script type="module" src="./src/main.js?v=48"></script>
+</body>
+</html>

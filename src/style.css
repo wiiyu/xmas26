@@ -1,0 +1,245 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #eae4d8;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  display: flex;
+  background: #f6f2e8;
+  box-shadow: 0 12px 42px rgba(32, 28, 22, 0.14);
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.card-typo {
+  width: 18.5%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 4.8% 1.6% 4.2% 2.2%;
+  text-align: left;
+  color: #12100e;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.typo-kicker {
+  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  font-size: 1.32cqw;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  color: #2b2621;
+}
+
+.typo-title {
+  position: absolute;
+  left: 2.2%;
+  top: 12.2%;
+  z-index: 10;
+  pointer-events: none;
+  font-family: 'Splash', 'Homemade Apple', cursive;
+  font-size: 8.4cqw;
+  font-weight: 400;
+  line-height: 0.95;
+  transform: rotate(-1.8deg);
+  transform-origin: left center;
+  white-space: nowrap;
+  transition: opacity 0.24s ease, transform 0.28s ease;
+}
+
+.typo-title.is-switching {
+  opacity: 0;
+}
+
+.typo-title.is-christmas {
+  font-size: 6.2cqw;
+  line-height: 0.90;
+  top: 12.2%;
+}
+
+.typo-title-text {
+  position: relative;
+  display: inline-block;
+  padding: 0.14em 0.18em;
+  margin: -0.14em -0.18em;
+  color: #0b0a09;
+}
+
+.typo-year {
+  position: absolute;
+  left: 10.6%;
+  top: 29.8%;
+  z-index: 9;
+  pointer-events: none;
+  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  font-size: 1.48cqw;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  line-height: 1.1;
+  color: #12100e;
+  transition: top 0.28s ease;
+}
+
+.typo-title.is-christmas ~ .typo-year {
+  top: 36.2%;
+}
+
+.typo-footer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1.15cqw;
+}
+
+.typo-quote {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55cqw;
+}
+
+.typo-bottom-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6cqw;
+}
+
+.typo-artist {
+  font-family: 'Homemade Apple', 'Reenie Beanie', 'Splash', cursive;
+  font-size: 1.38cqw;
+  line-height: 1.2;
+  color: #0e0c0a;
+  transform: rotate(-1.5deg);
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.typo-qr {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  flex-shrink: 0;
+}
+
+.typo-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.typo-address {
+  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  font-size: 0.86cqw;
+  font-weight: 500;
+  line-height: 1.44;
+  letter-spacing: 0.01em;
+  color: #171512;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.card-artwork {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  position: relative;
+}
+
+.scene-mount {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  touch-action: none;
+  cursor: default;
+}
+
+.scene-mount canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.export-toast {
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  z-index: 20;
+  pointer-events: none;
+  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: rgba(78, 70, 60, 0.52);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.export-toast.is-visible {
+  opacity: 1;
+}
+
+.scene-status {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.1em;
+  color: rgba(78, 70, 60, 0.6);
+  transition: opacity 0.4s ease;
+}
+
+.scene-status.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene-status-retry {
+  font: inherit;
+  letter-spacing: inherit;
+  color: #4e463c;
+  background: transparent;
+  border: 1px solid rgba(78, 70, 60, 0.4);
+  border-radius: 999px;
+  padding: 6px 18px;
+  cursor: pointer;
+}
