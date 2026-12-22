@@ -13,6 +13,9 @@ const TAU = Math.PI * 2;
 // Preview canvas backing-store cap. Print export (exportPrintPNG) renders offscreen at
 // 2480x1748 independent of this value, so a low preview resolution never affects output quality.
 const PREVIEW_MAX_DPR = 1;
+const LOGICAL_HEIGHT = 1020;
+const LOGICAL_WIDTH = Math.round(LOGICAL_HEIGHT * ((2480 * 0.815) / 1748)); // 1179
+const MIN_RENDER_SCALE = 0.55;
 const CTREE_SCALE = 0.80;
 const LIGHT_SCALE = 0.50;
 const AUTUMN_WALK_DIST_UNIT = 1350;
@@ -711,12 +714,18 @@ export class ForestPicnicScene {
   // ------------------------------------------------------------------ layout
   _resize() {
     const r = this.container.getBoundingClientRect();
-    this.width = Math.max(1, Math.floor(r.width));
-    this.height = Math.max(1, Math.floor(r.height));
+    const prevW = this.width;
+    const prevH = this.height;
+    this.width = LOGICAL_WIDTH;
+    this.height = LOGICAL_HEIGHT;
+    const cssW = Math.max(1, r.width);
+    const cssH = Math.max(1, r.height);
+    const deviceDpr = window.devicePixelRatio || 1;
+    const desiredScale = Math.max((cssW * deviceDpr) / this.width, (cssH * deviceDpr) / this.height);
     const maxDpr = Math.min(PREVIEW_MAX_DPR, this._dprCap || Infinity);
-    this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
-    this.canvas.width = Math.floor(this.width * this.dpr);
-    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.dpr = clamp(desiredScale, MIN_RENDER_SCALE, maxDpr);
+    this.canvas.width = Math.max(1, Math.floor(this.width * this.dpr));
+    this.canvas.height = Math.max(1, Math.floor(this.height * this.dpr));
     this.unit = clamp(Math.min(this.width, this.height) / 1020, 0.46, 0.90);
 
     const u = this.unit;
@@ -737,7 +746,7 @@ export class ForestPicnicScene {
     }
 
     this._updateTitleSplit();
-    if (this.assets) {
+    if (this.assets && (prevW !== this.width || prevH !== this.height || !this._maskedBgCanvas)) {
       this._rebuildMaskedBg();
     }
   }
@@ -834,6 +843,7 @@ export class ForestPicnicScene {
     const ph = this.height;
     this._resize();
     if (!this.ready || pw <= 0 || ph <= 0) return;
+    if (pw === this.width && ph === this.height) return;
 
     const u = this.unit;
     const minX = this.edgeInsets.left + 34 * u;
@@ -1418,7 +1428,10 @@ export class ForestPicnicScene {
   // ------------------------------------------------------------------- input
   _pt(e) {
     const r = this.canvas.getBoundingClientRect();
-    return { x: e.clientX - r.left, y: e.clientY - r.top };
+    return {
+      x: ((e.clientX - r.left) / Math.max(1, r.width)) * this.width,
+      y: ((e.clientY - r.top) / Math.max(1, r.height)) * this.height
+    };
   }
 
   _pointUnderBlanket(px, py) {
