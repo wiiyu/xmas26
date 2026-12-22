@@ -1,4 +1,4 @@
-import { drawQRCanvas } from './qr.js?v=48';
+import { drawQRCanvas } from './qr.js?v=54';
 import {
   loadForestAssets,
   drawBottomCenter,
@@ -7,7 +7,7 @@ import {
   tintGroundSeasonal,
   createWatercolorPaperTiles,
   createWatercolorEdgeMask
-} from './assets.js?v=48';
+} from './assets.js?v=54';
 
 const TAU = Math.PI * 2;
 // Preview canvas backing-store cap. Print export (exportPrintPNG) renders offscreen at
