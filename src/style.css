@@ -52,10 +52,10 @@ body {
 }
 
 .typo-kicker {
-  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
-  font-size: 1.32cqw;
-  font-weight: 500;
-  letter-spacing: 0.03em;
+  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-size: 1.08cqw;
+  font-weight: 400;
+  letter-spacing: 0.01em;
   line-height: 1.15;
   color: #2b2621;
 }
@@ -100,9 +100,9 @@ body {
   top: 16.76cqw;
   z-index: 9;
   pointer-events: none;
-  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
-  font-size: 1.48cqw;
-  font-weight: 500;
+  font-family: 'Cutive Mono', 'Courier New', monospace;
+  font-size: 1.36cqw;
+  font-weight: 400;
   letter-spacing: 0.14em;
   line-height: 1.1;
   color: #12100e;
@@ -127,6 +127,11 @@ body {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.55cqw;
+  transition: opacity 0.24s ease;
+}
+
+.typo-quote.is-switching {
+  opacity: 0;
 }
 
 .typo-bottom-row {
@@ -162,11 +167,11 @@ body {
 }
 
 .typo-address {
-  font-family: 'Cormorant Garamond', 'EB Garamond', Georgia, serif;
-  font-size: 0.86cqw;
-  font-weight: 500;
-  line-height: 1.44;
-  letter-spacing: 0.01em;
+  font-family: 'Cutive Mono', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', 'Courier New', monospace;
+  font-size: 0.90cqw;
+  font-weight: 400;
+  line-height: 1.46;
+  letter-spacing: 0.005em;
   color: #171512;
   max-width: 100%;
   overflow-wrap: break-word;

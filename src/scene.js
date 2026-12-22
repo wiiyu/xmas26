@@ -40,6 +40,26 @@ function starTwinkle(elapsed, phase, speed = 2.6) {
 
 const SPARKLE_COLORS = ['#ffe074', '#ffd98a', '#ffca76', '#fff4d6', '#ffba84'];
 
+const SEASON_QUOTES = {
+  spring: [
+    ['春分'],
+    ['spring officially began,', 'and so did we.']
+  ],
+  summer: [
+    ['The sun is bright and hot,', 'but I still like staying', 'under the same sun with you.']
+  ],
+  autumn: [
+    ['Leaves are turning red.', 'Doing nothing, just breathing quietly', 'with you feels good.']
+  ],
+  winter: [
+    ["It's getting cold.", 'I want to finish this year', 'with you.']
+  ],
+  christmas: [
+    ['Beautiful love,', 'with you under the sun,', 'even just breathing feels good.'],
+    ['It’s a beautiful life, a beautiful day.', 'I’ll stay by your side.']
+  ]
+};
+
 function sampleCanopySpanAtV(spans, vNorm) {
   if (spans && spans.length > 0) {
     let best = spans[0];
@@ -152,6 +172,7 @@ export class ForestPicnicScene {
     this._cardFrameEl = this.container.closest('.card-frame');
     this._titleEl = this._cardFrameEl ? this._cardFrameEl.querySelector('.typo-title') : null;
     this._titleTextEl = this._titleEl ? this._titleEl.querySelector('.typo-title-text') : null;
+    this._quoteEl = this._cardFrameEl ? this._cardFrameEl.querySelector('.typo-quote') : null;
     this._titleKey = 'spring';
     this._titleSwitchTimer = null;
 
@@ -439,7 +460,10 @@ export class ForestPicnicScene {
     if (!this.ready) return false;
 
     // Ask for the save location first (needs the click's user activation, before the slow render).
-    const fileName = `christmas-forest-a5-300dpi-${this._titleKey}.png`;
+    const now = new Date();
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const stamp = `${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}_${pad2(now.getHours())}-${pad2(now.getMinutes())}`;
+    const fileName = `christmas-forest-a5-300dpi-${this._titleKey}-${stamp}.png`;
     let fileHandle = null;
     if (typeof window.showSaveFilePicker === 'function') {
       try {
@@ -574,11 +598,11 @@ export class ForestPicnicScene {
     octx.textBaseline = 'alphabetic';
 
     // Kicker: "Remembering our"
-    const kickerFontSize = outW * 0.0132;
+    const kickerFontSize = outW * 0.0108;
     const kickerLineH = kickerFontSize * 1.15;
-    const kickerTrack = kickerFontSize * 0.03;
+    const kickerTrack = kickerFontSize * 0.01;
     octx.fillStyle = '#2b2621';
-    octx.font = `500 ${kickerFontSize}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
+    octx.font = `400 ${kickerFontSize}px "Cutive Mono", "Courier New", monospace`;
     setTracking(kickerTrack);
     fillTracked('Remembering our', padLeft, padTop + getCssBaselineOffset(kickerLineH), kickerTrack);
     setTracking(0);
@@ -602,13 +626,13 @@ export class ForestPicnicScene {
 
     drawQRCanvas(octx, colRight - qrSize, outH - padBot - qrSize, qrSize, '#736b60');
 
-    // Quote stanzas
+    // Quote stanzas (matches active season's quote in preview)
     octx.fillStyle = '#171512';
-    const quoteFontSize = outW * 0.0086;
-    const quoteLineH = quoteFontSize * 1.44;
-    const quoteTrack = quoteFontSize * 0.01;
+    const quoteFontSize = outW * 0.0090;
+    const quoteLineH = quoteFontSize * 1.46;
+    const quoteTrack = quoteFontSize * 0.005;
     const stanzaGap = outW * 0.0055;
-    octx.font = `500 ${quoteFontSize}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
+    octx.font = `400 ${quoteFontSize}px "Cutive Mono", "Noto Serif SC", "Songti SC", "STSong", "SimSun", "Courier New", monospace`;
     setTracking(quoteTrack);
     const quoteMaxW = colRight - padLeft;
     const wrapLines = (text, maxW) => {
@@ -627,25 +651,22 @@ export class ForestPicnicScene {
       if (line) lines.push(line);
       return lines;
     };
-    const stanza1 = [
-      ...wrapLines('Beautiful love,', quoteMaxW),
-      ...wrapLines('with you under the sun,', quoteMaxW),
-      ...wrapLines('even just breathing feels good.', quoteMaxW),
-    ];
-    const stanza2 = [
-      ...wrapLines('It’s a beautiful life, a beautiful day.', quoteMaxW),
-      ...wrapLines('I’ll stay by your side.', quoteMaxW),
-    ];
+    const rawStanzas = SEASON_QUOTES[this._titleKey] || SEASON_QUOTES.spring;
+    const wrappedStanzas = rawStanzas.map((stanza) =>
+      stanza.flatMap((text) => wrapLines(text, quoteMaxW))
+    );
     const bottomRowH = Math.max(qrSize, artistLineH);
     const quoteBoxBottom = outH - padBot - bottomRowH - outW * 0.0115;
-    const stanza2Top = quoteBoxBottom - stanza2.length * quoteLineH;
-    const stanza1Top = stanza2Top - stanzaGap - stanza1.length * quoteLineH;
+    const totalQuoteH =
+      wrappedStanzas.reduce((sum, lines) => sum + lines.length * quoteLineH, 0) +
+      Math.max(0, wrappedStanzas.length - 1) * stanzaGap;
+    let curY = quoteBoxBottom - totalQuoteH;
     const quoteBaselineOff = getCssBaselineOffset(quoteLineH);
-    stanza1.forEach((line, idx) => {
-      fillTracked(line, padLeft, stanza1Top + idx * quoteLineH + quoteBaselineOff, quoteTrack);
-    });
-    stanza2.forEach((line, idx) => {
-      fillTracked(line, padLeft, stanza2Top + idx * quoteLineH + quoteBaselineOff, quoteTrack);
+    wrappedStanzas.forEach((lines, sIdx) => {
+      lines.forEach((line, idx) => {
+        fillTracked(line, padLeft, curY + idx * quoteLineH + quoteBaselineOff, quoteTrack);
+      });
+      curY += lines.length * quoteLineH + (sIdx < wrappedStanzas.length - 1 ? stanzaGap : 0);
     });
     setTracking(0);
 
@@ -670,12 +691,12 @@ export class ForestPicnicScene {
     });
     octx.restore();
 
-    const yearFontSize = outW * 0.0148;
+    const yearFontSize = outW * 0.0136;
     const yearLineH = yearFontSize * 1.1;
     const yearTrack = yearFontSize * 0.14;
     const yearTop = outW * (isXmas ? 0.2036 : 0.1676);
     octx.fillStyle = '#12100e';
-    octx.font = `500 ${yearFontSize}px "Cormorant Garamond", "EB Garamond", Georgia, serif`;
+    octx.font = `400 ${yearFontSize}px "Cutive Mono", "Courier New", monospace`;
     setTracking(yearTrack);
     fillTracked('2026', outW * 0.106, yearTop + getCssBaselineOffset(yearLineH), yearTrack);
     setTracking(0);
@@ -787,6 +808,13 @@ export class ForestPicnicScene {
       this._titleTextEl.innerHTML = spec.html;
       this._titleEl.setAttribute('aria-label', spec.aria);
       this._titleEl.classList.toggle('is-christmas', key === 'christmas');
+
+      if (this._quoteEl) {
+        const stanzas = SEASON_QUOTES[key] || SEASON_QUOTES.spring;
+        this._quoteEl.innerHTML = stanzas
+          .map((lines) => `<p class="typo-address">${lines.join('<br />')}</p>`)
+          .join('');
+      }
     };
 
     if (this._titleSwitchTimer) {
@@ -796,16 +824,21 @@ export class ForestPicnicScene {
 
     if (immediate) {
       this._titleEl.classList.remove('is-switching');
+      if (this._quoteEl) this._quoteEl.classList.remove('is-switching');
       applyTitle();
       return;
     }
 
     this._titleEl.classList.add('is-switching');
+    if (this._quoteEl) this._quoteEl.classList.add('is-switching');
     this._titleSwitchTimer = setTimeout(() => {
       this._titleSwitchTimer = null;
       applyTitle();
       if (!this.destroyed && this._titleEl) {
         this._titleEl.classList.remove('is-switching');
+      }
+      if (!this.destroyed && this._quoteEl) {
+        this._quoteEl.classList.remove('is-switching');
       }
     }, 200);
   }
@@ -2962,23 +2995,31 @@ export class ForestPicnicScene {
     const wag = Math.sin(d.tail) * (d.stand > 0.2 ? 0.55 : 0.28);
     const stride = Math.sin(d.phase) * 4.2 * u * d.stand;
 
+    // Tail: dark charcoal-grey base with fluffy white tip
     ctx.save();
     ctx.translate(-9 * u, -1 * u);
     ctx.rotate(-0.7 + wag);
-    ctx.strokeStyle = 'rgba(139, 147, 156, 0.85)';
+    ctx.strokeStyle = 'rgba(72, 75, 80, 0.90)';
     ctx.lineWidth = 3 * u;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(-4.5 * u, -3.5 * u, -6 * u, -6.8 * u);
+    ctx.quadraticCurveTo(-2.8 * u, -1.9 * u, -4.2 * u, -4.1 * u);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(38, 42, 48, 0.85)';
+    ctx.strokeStyle = 'rgba(246, 244, 238, 0.94)';
+    ctx.lineWidth = 2.9 * u;
     ctx.beginPath();
-    ctx.arc(-6 * u, -6.8 * u, 1.9 * u, 0, TAU);
+    ctx.moveTo(-4.0 * u, -3.9 * u);
+    ctx.quadraticCurveTo(-5.2 * u, -5.6 * u, -6.2 * u, -7.2 * u);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(246, 244, 238, 0.94)';
+    ctx.beginPath();
+    ctx.ellipse(-6.2 * u, -7.2 * u, 2.5 * u, 1.8 * u, 0.45, 0, TAU);
     ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = 'rgba(244, 242, 236, 0.86)';
+    // Legs: white
+    ctx.strokeStyle = 'rgba(246, 244, 238, 0.92)';
     ctx.lineWidth = 2.8 * u;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -2988,55 +3029,74 @@ export class ForestPicnicScene {
     }
     ctx.stroke();
 
+    // Body: charcoal black-grey coat
     this._fillWatercolorShape(
       ctx,
       (c2) => c2.ellipse(0, -0.4 * u, 10 * u, 5.8 * u, -0.05, 0, TAU),
-      [142, 150, 160],
-      [96, 104, 114],
-      0.86,
+      [78, 82, 88],
+      [48, 52, 58],
+      0.90,
       10,
       0,
       -0.4 * u
     );
 
+    // Subtle darker charcoal back shading
     this._fillWatercolorShape(
       ctx,
-      (c2) => c2.ellipse(-2.2 * u, -2.4 * u, 5.6 * u, 3.4 * u, -0.1, 0, TAU),
-      [42, 46, 52],
-      [24, 28, 34],
+      (c2) => c2.ellipse(-2.0 * u, -2.1 * u, 6.2 * u, 3.6 * u, -0.08, 0, TAU),
+      [46, 50, 56],
+      [28, 31, 36],
       0.82,
       6,
-      -2.2 * u,
-      -2.4 * u
+      -2.0 * u,
+      -2.1 * u
     );
 
-    ctx.fillStyle = 'rgba(246, 244, 238, 0.86)';
+    // White belly underside
+    ctx.fillStyle = 'rgba(246, 244, 238, 0.90)';
     ctx.beginPath();
-    ctx.ellipse(6 * u, 0.9 * u, 4.3 * u, 3.6 * u, 0.15, 0, TAU);
+    ctx.ellipse(-0.4 * u, 3.6 * u, 6.4 * u, 2.1 * u, -0.04, 0, TAU);
     ctx.fill();
 
+    // White neck / chest ruff
+    ctx.fillStyle = 'rgba(246, 244, 238, 0.93)';
+    ctx.beginPath();
+    ctx.ellipse(5.8 * u, -0.2 * u, 4.6 * u, 4.4 * u, 0.12, 0, TAU);
+    ctx.fill();
+
+    // Head: charcoal black-grey
     this._fillWatercolorShape(
       ctx,
       (c2) => c2.arc(8.4 * u, -4.4 * u, 5 * u, 0, TAU),
-      [145, 153, 162],
-      [100, 108, 118],
-      0.86,
+      [82, 86, 92],
+      [46, 50, 56],
+      0.92,
       6,
       8.4 * u,
       -4.4 * u
     );
 
-    ctx.fillStyle = 'rgba(246, 244, 238, 0.86)';
-    ctx.beginPath();
-    ctx.ellipse(11.9 * u, -3.2 * u, 3.2 * u, 2.3 * u, 0.08, 0, TAU);
-    ctx.fill();
+    // Muzzle / snout: charcoal black-grey
+    this._fillWatercolorShape(
+      ctx,
+      (c2) => c2.ellipse(11.9 * u, -3.2 * u, 3.2 * u, 2.3 * u, 0.08, 0, TAU),
+      [74, 78, 84],
+      [44, 48, 54],
+      0.90,
+      4,
+      11.9 * u,
+      -3.2 * u
+    );
 
-    ctx.fillStyle = 'rgba(32, 34, 40, 0.86)';
+    // Nose: dark black
+    ctx.fillStyle = 'rgba(26, 28, 32, 0.92)';
     ctx.beginPath();
     ctx.arc(14.5 * u, -3.5 * u, 1.2 * u, 0, TAU);
     ctx.fill();
 
-    ctx.fillStyle = 'rgba(38, 42, 48, 0.85)';
+    // Ears: dark charcoal black-grey
+    ctx.fillStyle = 'rgba(44, 48, 54, 0.90)';
     ctx.beginPath();
     ctx.ellipse(6 * u, -6.6 * u, 2.4 * u, 4 * u, 0.48, 0, TAU);
     ctx.ellipse(9.8 * u, -7.8 * u, 2 * u, 3.2 * u, -0.24, 0, TAU);
